@@ -1,11 +1,11 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const languages = {pl:'Polski', en:'English', de:'Deutsch', es:'Español', fr:'Français', uk:'Українська', ru:'Русский'};
+  const languages = {pl:'Polski', en:'English', de:'Deutsch', uk:'Українська', };
   const store = {get(key) {try{return localStorage.getItem(key)}catch{return null}}, set(key,value) {try{localStorage.setItem(key,value)}catch{}}};
   const params = new URLSearchParams(location.search);
   let lang = params.get('lang') || store.get('nr-studio-language');
-  if (!languages[lang]) lang = 'pl';
+  if (!languages[lang]) lang = 'en';
   let qr = null, payload = '', timer, messageKey = '', error = false;
   const t = key => (window.QRTranslations[lang] || window.QRTranslations.pl)[key] || window.QRTranslations.en[key] || key;
   const picker = $('language-toggle'), menu = $('language-menu');
