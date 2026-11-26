@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const languages = {pl:'Polski', en:'English', de:'Deutsch', uk:'Українська', };
+  const languages = {"pl": "Polski", "en": "English", "de": "Deutsch", "es": "Español", "fr": "Français", "uk": "Українська", "ru": "Русский"};
   const store = {get(key) {try{return localStorage.getItem(key)}catch{return null}}, set(key,value) {try{localStorage.setItem(key,value)}catch{}}};
   const params = new URLSearchParams(location.search);
   let lang = params.get('lang') || store.get('nr-studio-language');
@@ -31,7 +31,7 @@
     $('theme').setAttribute('aria-pressed',String(dark)); $('theme').setAttribute('aria-label',t('theme'));
     $('theme').querySelector('svg').innerHTML = dark ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>' : '<path d="M20 13a8 8 0 1 1-9-9 6 6 0 0 0 9 9Z"/>';
   }
-  $('theme').addEventListener('click',() => {const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; store.set('qa-portfolio-theme',next); theme()});
+  $('theme').addEventListener('click',() => {const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; store.set('nr-link-theme',next); theme()});
   function localize() {
     document.documentElement.lang = lang; document.title = 'NR. Link Studio — ' + t('qrTab');
     document.querySelector('meta[name="description"]').content = t('meta');
@@ -39,6 +39,7 @@
     $('language-code').textContent = lang.toUpperCase(); $('language').value = lang;
     picker.setAttribute('aria-label',t('language'));
     menu.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.lang === lang)));
+    paintSwatches();
     $('result-url').setAttribute('aria-label',t('open')); theme(); message(messageKey,error);
     try {const url = new URL(location.href); url.searchParams.set('lang',lang); url.searchParams.delete('tool'); history.replaceState(null,'',url)} catch {}
   }
@@ -67,6 +68,29 @@
   $('example').addEventListener('click',() => {$('url').value = 'https://example.com'; generate(true); $('url').focus()});
   $('clear').addEventListener('click',() => {clearTimeout(timer); $('url').value = ''; invalidate(); $('url').focus()});
   $('correction').addEventListener('change',() => generate());
+  const ink = $('ink');
+  const swatches = document.querySelector('.qr-swatches');
+  for (const option of ink.options) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'qr-swatch';
+    button.style.setProperty('--swatch', option.value);
+    button.addEventListener('click', () => {
+      ink.value = option.value;
+      ink.dispatchEvent(new Event('change'));
+    });
+    swatches.append(button);
+  }
+  function paintSwatches() {
+    [...swatches.children].forEach((button, index) => {
+      const option = ink.options[index];
+      const label = t(option.dataset.i);
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-pressed', String(option.selected));
+    });
+  }
+  ink.addEventListener('change', paintSwatches);
   for (const id of ['size','ink']) $(id).addEventListener('change',() => {if (qr) render()});
   function download(blob,name) {
     const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name;
